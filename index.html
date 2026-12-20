@@ -1,0 +1,1070 @@
+
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Calendrier de l’Anniversaire de Doudou !</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --nuit:#1c0b16; --vin:#341528; --or:#f0b84b; --neige:#f7f1ee;
+  --pin:#2f5d50; --gris:#3b3438; --gris-txt:#7a6f76;
+  --serif:'Fraunces',Georgia,serif; --sans:'Figtree',system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+html,body{min-height:100%;height:100%}
+body{
+  background:radial-gradient(ellipse at 50% 0,var(--vin),var(--nuit) 70%) fixed;
+  color:var(--neige);
+  font-family:var(--sans);
+  overflow-x:hidden
+}
+button{font:inherit;color:inherit;cursor:pointer}
+h1,h2{font-family:var(--serif);font-weight:800;letter-spacing:-.01em}
+
+/* Fond */
+body{
+  background-image:
+    radial-gradient(1.5px 1.5px at 20px 30px,rgba(255,255,255,.55) 50%,transparent),
+    radial-gradient(1px 1px at 90px 95px,rgba(255,255,255,.4) 50%,transparent),
+    radial-gradient(1.5px 1.5px at 150px 55px,rgba(255,255,255,.5) 50%,transparent),
+    radial-gradient(ellipse at 50% 0,var(--vin),var(--nuit) 70%);
+  background-size:180px 140px,180px 140px,180px 140px,auto;
+  background-attachment:fixed
+}
+
+/* Calendrier */
+#site{
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  padding:16px;
+  justify-content:flex-start
+}
+#site header{text-align:center;margin-bottom:12px}
+#site h1{font-size:clamp(26px,4.2vh,42px);color:var(--or)}
+#progres{opacity:.8;font-size:15px;margin-top:2px}
+
+#cadre{
+  width:min(94vw,calc(100vh - 150px));
+  padding:clamp(8px,1.6vmin,16px);
+  border-radius:16px;
+  background:linear-gradient(160deg,#5a1a30,#3a0f20);
+  box-shadow:0 0 0 3px var(--or),
+             0 0 0 7px #3a0f20,
+             0 0 0 9px rgba(240,184,75,.5),
+             0 20px 50px rgba(0,0,0,.5);
+  margin-top:auto;
+  margin-bottom:auto
+}
+#grille{
+  display:grid;
+  grid-template-columns:repeat(7,1fr);
+  gap:clamp(5px,1vmin,10px);
+  margin:auto
+}
+.derniere-ligne{
+  grid-column:1 / -1;
+  display:flex;
+  justify-content:center;
+  gap:clamp(5px,1vmin,10px)
+}
+.derniere-ligne .case{
+  width:calc((100% - 6 * clamp(5px,1vmin,10px)) / 7)
+}
+.case{
+  position:relative;
+  display:block;
+  aspect-ratio:1;
+  padding:0;
+  border:0;
+  background:none;
+  perspective:700px;
+  font-family:var(--serif);
+  font-weight:800;
+  font-size:clamp(14px,3.2vmin,34px)
+}
+.case.ouverte{z-index:2}
+.fond{
+  position:absolute;
+  inset:0;
+  border-radius:6px;
+  background:var(--img) center/cover,linear-gradient(145deg,#1d3b33,#10241f);
+  box-shadow:inset 0 0 10px rgba(0,0,0,.7)
+}
+.num{
+  position:absolute;
+  top:4px;
+  left:4px;
+  font-size:.5em;
+  line-height:1;
+  padding:3px 6px;
+  border-radius:99px;
+  background:rgba(20,8,15,.7);
+  color:var(--neige);
+  opacity:0;
+  transition:opacity .4s .6s
+}
+.ouverte .num{opacity:1}
+.nom-case{
+  position:absolute;
+  bottom:5px;
+  left:4px;
+  right:4px;
+  width:calc(100% - 8px);
+  padding:3px 2px;
+  border-radius:4px;
+  background:rgba(20,8,15,.88);
+  color:#fff;
+  font-family:var(--sans);
+  font-size:clamp(7px,1.3vmin,11px);
+  font-weight:600;
+  line-height:1.2;
+  text-align:center;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  opacity:0;
+  pointer-events:none;
+  transition:opacity .2s ease
+}
+.case.ouverte:hover .nom-case{opacity:1}
+.porte{
+  position:absolute;
+  inset:0;
+  transform-origin:left center;
+  transform-style:preserve-3d;
+  transition:transform .9s cubic-bezier(.3,.7,.2,1)
+}
+.ouverte .porte{
+  transform:rotateY(-90deg);
+  visibility:hidden;
+  transition:transform .9s cubic-bezier(.3,.7,.2,1),visibility 0s .9s
+}
+.recto,.verso{
+  position:absolute;
+  inset:0;
+  border-radius:6px;
+  backface-visibility:hidden;
+  -webkit-backface-visibility:hidden
+}
+.recto{
+  display:grid;
+  place-items:center;
+  background:linear-gradient(145deg,color-mix(in srgb,var(--c) 80%,#fff),var(--c));
+  color:var(--t);
+  box-shadow:inset 0 0 0 3px rgba(255,255,255,.2),inset 0 -8px 12px rgba(0,0,0,.22),0 2px 4px rgba(0,0,0,.4);
+  text-shadow:0 1px 1px rgba(0,0,0,.25)
+}
+.recto::after{
+  content:"";
+  position:absolute;
+  right:9%;
+  top:50%;
+  width:.28em;
+  height:.28em;
+  border-radius:50%;
+  background:var(--or);
+  box-shadow:0 1px 2px rgba(0,0,0,.5)
+}
+.verso{
+  transform:rotateY(180deg);
+  background:color-mix(in srgb,var(--c) 55%,#000)
+}
+.case:not(.ouverte):hover .recto,.ouverte:hover .fond{filter:brightness(1.12)}
+.gris .verrouillee{--c:#4b4549;--t:#8c8389}
+.gris .verrouillee .recto::after{background:#777}
+.non{animation:non .4s}
+@keyframes non{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+
+footer{display:flex;gap:10px;margin-top:14px}
+.lien{
+  background:none;
+  border:0;
+  color:var(--neige);
+  opacity:.7;
+  text-decoration:underline;
+  font-size:14px
+}
+.lien:hover{opacity:1}
+
+/* Lecteur vidéo */
+#player{
+  position:fixed;
+  inset:0;
+  z-index:20;
+  background:#000;
+  display:grid;
+  place-items:center;
+  opacity:1;
+  transition:opacity .7s ease
+}
+#player.entree{animation:entree .5s ease}
+#player.sortie{
+  opacity:0;
+  pointer-events:none
+}
+@keyframes entree{from{opacity:0}}
+#video{
+  max-width:100vw;
+  max-height:100vh;
+  width:100%;
+  height:100%;
+  object-fit:contain;
+  background:#000
+}
+#fermer{
+  position:absolute;
+  top:14px;
+  right:18px;
+  z-index:3;
+  width:44px;
+  height:44px;
+  border-radius:50%;
+  border:0;
+  background:rgba(255,255,255,.18);
+  font-size:30px;
+  line-height:1
+}
+#fermer:hover{background:rgba(255,255,255,.35)}
+.voile{
+  position:absolute;
+  inset:0;
+  z-index:2;
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+  align-items:center;
+  justify-content:center;
+  background:rgba(28,11,22,.88);
+  text-align:center
+}
+.voile h2{font-size:clamp(28px,5vh,48px);margin-bottom:6px}
+.btn{
+  border:0;
+  border-radius:99px;
+  padding:12px 26px;
+  font-weight:600;
+  font-size:17px;
+  background:var(--or);
+  color:#3a1c08
+}
+.btn.sec{
+  background:transparent;
+  color:var(--neige);
+  box-shadow:inset 0 0 0 2px rgba(247,241,238,.5)
+}
+.btn:hover{filter:brightness(1.1)}
+#erreur{
+  position:absolute;
+  z-index:2;
+  background:var(--vin);
+  padding:16px 22px;
+  border-radius:12px;
+  max-width:80vw;
+  text-align:center
+}
+
+/* Partage */
+.partage{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  justify-content:center
+}
+.partage button,.partage a{
+  border:0;
+  border-radius:99px;
+  padding:10px 18px;
+  font-weight:600;
+  font-size:15px;
+  text-decoration:none;
+  background:rgba(247,241,238,.12);
+  color:var(--neige);
+  box-shadow:inset 0 0 0 1px rgba(247,241,238,.25)
+}
+.partage button:hover,.partage a:hover{
+  background:var(--or);
+  color:#3a1c08
+}
+#modalPartage{
+  position:fixed;
+  inset:0;
+  z-index:30;
+  background:rgba(0,0,0,.6);
+  display:grid;
+  place-items:center
+}
+.carte{
+  background:var(--vin);
+  padding:28px;
+  border-radius:18px;
+  max-width:520px;
+  width:90vw;
+  text-align:center;
+  display:flex;
+  flex-direction:column;
+  gap:18px
+}
+
+/* Mobile */
+#mobile{
+  min-height:100%;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:20px;
+  padding:28px;
+  text-align:center
+}
+#mobile h1{font-size:30px;line-height:1.15}
+#mobile p{max-width:30ch;opacity:.85;line-height:1.5}
+
+/* Toast */
+#toast{
+  position:fixed;
+  bottom:24px;
+  left:50%;
+  transform:translate(-50%,20px);
+  background:var(--or);
+  color:#3a1c08;
+  padding:10px 20px;
+  border-radius:99px;
+  font-weight:600;
+  opacity:0;
+  pointer-events:none;
+  transition:.25s;
+  z-index:40
+}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* Célébration */
+#celebration{
+  position:fixed;
+  inset:0;
+  z-index:100;
+  display:grid;
+  place-items:center;
+  background:rgba(15,10,25,.90);
+  backdrop-filter:blur(8px);
+  overflow:hidden;
+  opacity:0;
+  animation:celebrationFond .7s ease forwards
+}
+#celebration[hidden]{display:none!important}
+.celebration-contenu{
+  position:relative;
+  z-index:2;
+  text-align:center;
+  color:white;
+  padding:30px;
+  animation:celebrationPop .8s cubic-bezier(.16,1,.3,1) both
+}
+.celebration-emoji{
+  font-size:75px;
+  animation:celebrationBounce 1.2s ease infinite
+}
+.celebration-contenu h2{
+  font-family:var(--serif);
+  font-size:clamp(36px,8vw,58px);
+  margin:15px 0;
+  color:var(--or)
+}
+.celebration-contenu p{font-size:17px;line-height:1.5}
+.celebration-coeurs{font-size:25px;margin-top:20px}
+.confetti{
+  position:absolute;
+  top:-20px;
+  width:9px;
+  height:14px;
+  border-radius:2px;
+  animation:confettiChute linear forwards
+}
+@keyframes celebrationFond{
+  from{opacity:0}
+  to{opacity:1}
+}
+@keyframes celebrationPop{
+  from{opacity:0;transform:scale(.65) translateY(25px)}
+  to{opacity:1;transform:scale(1) translateY(0)}
+}
+@keyframes celebrationBounce{
+  0%,100%{transform:translateY(0) rotate(0)}
+  50%{transform:translateY(-12px) rotate(8deg)}
+}
+@keyframes confettiChute{
+  to{transform:translateY(110vh) rotate(720deg);opacity:0}
+}
+
+@media (prefers-reduced-motion:reduce){
+  .porte{transition:none}
+  .non{animation:none}
+}
+#btnRevoirCalendrier{
+  margin-top:28px;
+  padding:13px 28px;
+  font-size:16px;
+  transition:transform .2s ease,filter .2s ease;
+}
+
+#btnRevoirCalendrier:hover{
+  transform:scale(1.05);
+  filter:brightness(1.12);
+}
+</style>
+</head>
+
+<body>
+
+<main id="mobile" hidden>
+  <h1>Ce calendrier se découvre sur ordinateur</h1>
+  <p>Ouvre ce lien depuis ton PC. Tu peux te l’envoyer ou le partager ici :</p>
+  <div class="partage"></div>
+</main>
+
+<main id="site" hidden>
+  <header>
+    <h1 id="titre"></h1>
+    <p id="progres"></p>
+  </header>
+  <div id="cadre"><div id="grille"></div></div>
+  <footer>
+    <button class="lien" id="btnPartager">Partager le site</button>
+    <button class="lien" id="btnReset">Recommencer</button>
+  </footer>
+</main>
+
+<div id="player" hidden>
+  <button id="fermer" aria-label="Fermer la vidéo">×</button>
+  <video id="video" controls playsinline></video>
+  <div class="voile" id="start" hidden>
+    <h2>Prêt à découvrir ?</h2>
+    <p>Un clic est nécessaire pour lancer la vidéo avec le son.</p>
+    <button class="btn" id="btnStart">Lancer la vidéo</button>
+  </div>
+  <p id="erreur" hidden></p>
+</div>
+
+<div id="modalPartage" hidden>
+  <div class="carte">
+    <h2>Partager le site</h2>
+    <div class="partage"></div>
+    <button class="lien" id="fermerPartage">Fermer</button>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<!-- Écran de célébration -->
+<div id="celebration" hidden>
+  <div class="celebration-contenu">
+    <div class="celebration-emoji">🎉</div>
+    <h2>Joyeux anniversaire !</h2>
+    <div class="celebration-coeurs">❤️ ✨ ❤️</div>
+
+    <button id="btnRevoirCalendrier" class="btn">
+      Revoir le calendrier
+    </button>
+  </div>
+
+  <div id="confettis"></div>
+</div>
+
+<script>
+/* ============ À PERSONNALISER ============ */
+
+const CONFIG = {
+  titre:"Calendrier de l’Anniversaire de Doudou",
+  texteDePartage:"Viens découvrir mon calendrier !",
+
+  melanger:true,
+  graine:49,
+  griserLesCasesVerrouillees:true,
+
+  noms:[
+    "Formal","Romain","Seb","Loukas","Nour","Ysa","Ruben",
+    "Anthorus","Sniikerz","Mat","C4T4","Mushu","Caps","Lisa",
+    "Sarah Sofia","Koru","Marko","Lucas","Rediamond","Lilou",
+    "Raisin","Rizdeau","lenny","Rubischan","Oxilouis","Raclette",
+    "MlleCreeps","Casse tête","Draco","Dabi","Jenaur","Dek",
+    "Tanguy","Micky","Dimitry","Sandra","Hayden","Lyham",
+    "Marty","Yaya","Kim","Agnès","Maman","Papa","Marie"
+  ],
+
+  cases:Array.from({length:49},(_,i)=>({
+    active:![27,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49].includes(i+1),
+    video:`videos/${i+1}.mp4`,
+    image:`images/${i+1}.jpg`
+  }))
+};
+
+/* ========================================= */
+
+const actives = CONFIG.cases
+  .map((c,i)=>({...c,numeroOriginal:i+1}))
+  .filter(c=>c.active!==false)
+  .map((c,i)=>({...c,numero:i+1}));
+
+const N = actives.length;
+const KEY = 'calendrier-progression';
+const CELEBRATION_KEY = 'calendrierCelebration';
+const $ = s=>document.querySelector(s);
+const ua = navigator.userAgent;
+
+const mobile = /Android|iPhone|iPad|iPod|Mobile|Opera Mini|IEMobile/i.test(ua)
+  || (navigator.maxTouchPoints>1 && /Macintosh/.test(ua))
+  || (matchMedia('(pointer:coarse)').matches && innerWidth<1100);
+
+const url = location.origin+location.pathname;
+
+/* ---------- Images JPG / PNG ---------- */
+
+function chargerImage(n,element){
+  const jpg = `images/${n}.jpg`;
+  const png = `images/${n}.png`;
+
+  const testJpg = new Image();
+
+  testJpg.onload = ()=>{
+    element.style.setProperty('--img',`url("${jpg}")`);
+  };
+
+  testJpg.onerror = ()=>{
+    const testPng = new Image();
+
+    testPng.onload = ()=>{
+      element.style.setProperty('--img',`url("${png}")`);
+    };
+
+    testPng.onerror = ()=>{
+      element.style.setProperty('--img','none');
+      console.warn(`Image introuvable : ${jpg} et ${png}`);
+    };
+
+    testPng.src = png;
+  };
+
+  testJpg.src = jpg;
+}
+
+/* ---------- Partage ---------- */
+
+function toast(t){
+  const e = $('#toast');
+  e.textContent = t;
+  e.classList.add('on');
+  clearTimeout(toast.t);
+  toast.t = setTimeout(()=>e.classList.remove('on'),2200);
+}
+
+async function copier(){
+  try{
+    await navigator.clipboard.writeText(url);
+  }
+  catch{
+    const a = document.createElement('textarea');
+    a.value = url;
+    document.body.append(a);
+    a.select();
+    document.execCommand('copy');
+    a.remove();
+  }
+  toast('Lien copié !');
+}
+
+function construirePartage(box){
+  const t = encodeURIComponent(CONFIG.texteDePartage);
+  const u = encodeURIComponent(url);
+
+  const lien = (nom,href)=>{
+    const a = document.createElement('a');
+    a.textContent = nom;
+    a.href = href;
+    a.target = '_blank';
+    a.rel = 'noopener';
+    box.append(a);
+  };
+
+  const bouton = (nom,fn)=>{
+    const b = document.createElement('button');
+    b.textContent = nom;
+    b.onclick = fn;
+    box.append(b);
+  };
+
+  if(navigator.share && mobile){
+    bouton('Partager…',()=>{
+      navigator.share({
+        title:CONFIG.titre,
+        text:CONFIG.texteDePartage,
+        url
+      }).catch(()=>{});
+    });
+  }
+
+  bouton('Copier le lien',copier);
+
+  lien('WhatsApp',
+    `https://wa.me/?text=${encodeURIComponent(CONFIG.texteDePartage+' '+url)}`
+  );
+
+  if(mobile){
+    lien('Messenger',`fb-messenger://share/?link=${u}`);
+  }else{
+    bouton('Messenger',()=>{
+      copier();
+      open('https://www.messenger.com','_blank');
+    });
+  }
+
+  bouton('Discord',()=>{
+    copier();
+    toast('Lien copié, colle-le dans Discord');
+    open('https://discord.com/channels/@me','_blank');
+  });
+
+  lien('Telegram',`https://t.me/share/url?url=${u}&text=${t}`);
+
+  lien('Mail',
+    `mailto:?subject=${encodeURIComponent(CONFIG.titre)}&body=${encodeURIComponent(CONFIG.texteDePartage+'\n'+url)}`
+  );
+
+  if(mobile){
+    lien('SMS',
+      `sms:?&body=${encodeURIComponent(CONFIG.texteDePartage+' '+url)}`
+    );
+  }
+}
+
+document.querySelectorAll('.partage').forEach(construirePartage);
+
+/* ---------- Mobile ---------- */
+
+if(mobile){
+  $('#mobile').hidden = false;
+}else{
+  demarrer();
+}
+
+function demarrer(){
+
+  $('#site').hidden = false;
+  $('#titre').textContent = CONFIG.titre;
+  document.title = CONFIG.titre;
+
+  document.body.classList.toggle('gris',CONFIG.griserLesCasesVerrouillees);
+
+  let ouvertes = 0;
+
+  try{
+    ouvertes = Math.min(N,Math.max(0,parseInt(localStorage.getItem(KEY))||0));
+  }catch{}
+
+  const sauver = ()=>{
+    try{
+      localStorage.setItem(KEY,ouvertes);
+    }catch{}
+  };
+
+  /* ---------- Grille ---------- */
+
+  const PAL = [
+    ['#c4323f','#f6d58b'],
+    ['#2f6b57','#f7ecd2'],
+    ['#f0e0bd','#a3212f'],
+    ['#27497a','#f2c566']
+  ];
+
+  function ordre(){
+    const a = actives.map(c=>c.numeroOriginal);
+
+    if(!CONFIG.melanger) return a;
+
+    let s = CONFIG.graine>>>0;
+
+    const rnd = ()=>{
+      s = (s+0x6D2B79F5)>>>0;
+      let t = Math.imul(s^s>>>15,1|s);
+      t = t+Math.imul(t^t>>>7,61|t)^t;
+      return ((t^t>>>14)>>>0)/4294967296;
+    };
+
+    for(let i=N-1;i>0;i--){
+      const j = Math.floor(rnd()*(i+1));
+      [a[i],a[j]] = [a[j],a[i]];
+    }
+
+    return a;
+  }
+
+  const grille = $('#grille');
+  const cellules = [];
+
+  /* ---------- CÉLÉBRATION ---------- */
+
+  function lancerCelebration(){
+
+    if(ouvertes < N) return;
+
+    try{
+      if(localStorage.getItem(CELEBRATION_KEY)==='oui') return;
+      localStorage.setItem(CELEBRATION_KEY,'oui');
+    }catch{}
+
+    const celebration = $('#celebration');
+    const confettis = $('#confettis');
+
+    confettis.innerHTML = '';
+    celebration.hidden = false;
+
+    const couleurs = [
+      '#f7c873','#f28da8','#b9a2ed','#8dd8c5','#ffffff'
+    ];
+
+    for(let i=0;i<120;i++){
+      const c = document.createElement('span');
+
+      c.className = 'confetti';
+      c.style.left = Math.random()*100+'%';
+      c.style.background = couleurs[Math.floor(Math.random()*couleurs.length)];
+      c.style.animationDuration = (2+Math.random()*3)+'s';
+      c.style.animationDelay = Math.random()*1.5+'s';
+
+      confettis.appendChild(c);
+    }
+  }
+
+  /* ---------- Retour au calendrier ---------- */
+
+  $('#btnRevoirCalendrier').onclick = ()=>{
+    const celebration = $('#celebration');
+
+    celebration.style.opacity = '0';
+
+    setTimeout(()=>{
+      celebration.hidden = true;
+      celebration.style.opacity = '';
+      $('#confettis').innerHTML = '';
+    },400);
+  };
+  /* ---------- Création des cases ---------- */
+
+  const numeros = ordre();
+  const reste = N%7;
+  const nombreAvantDerniereLigne = reste===0 ? N : N-reste;
+
+  const derniereLigne = document.createElement('div');
+  derniereLigne.className = 'derniere-ligne';
+
+  numeros.forEach((n,index)=>{
+
+    const configCase = actives.find(c=>c.numeroOriginal===n);
+    const numeroAffiche = configCase.numero;
+
+    const [c,t] = PAL[(numeroAffiche*5+(numeroAffiche>>2))%4];
+
+    const b = document.createElement('button');
+    b.className = 'case';
+    b.style.cssText = `--c:${c};--t:${t};--img:none`;
+
+    chargerImage(n,b);
+
+    const fond = document.createElement('span');
+    fond.className = 'fond';
+
+    const numero = document.createElement('span');
+    numero.className = 'num';
+    numero.textContent = numeroAffiche;
+
+    const nom = document.createElement('span');
+    nom.className = 'nom-case';
+    nom.textContent = CONFIG.noms[n-1]||'';
+    nom.title = CONFIG.noms[n-1]||'';
+
+    fond.append(numero,nom);
+
+    const porte = document.createElement('span');
+    porte.className = 'porte';
+
+    const recto = document.createElement('span');
+    recto.className = 'recto';
+    recto.textContent = numeroAffiche;
+
+    const verso = document.createElement('span');
+    verso.className = 'verso';
+
+    porte.append(recto,verso);
+    b.append(fond,porte);
+
+    b.onclick = ()=>{
+      const rang = actives.findIndex(c=>c.numeroOriginal===n);
+
+      if(rang>ouvertes){
+        b.classList.remove('non');
+        void b.offsetWidth;
+        b.classList.add('non');
+
+        toast(`Pas encore… cherche la case ${actives[ouvertes].numero}`);
+        return;
+      }
+
+      lire(n);
+    };
+
+    if(index<nombreAvantDerniereLigne){
+      grille.append(b);
+    }else{
+      derniereLigne.append(b);
+    }
+
+    cellules[n-1] = b;
+  });
+
+  if(reste!==0){
+    grille.append(derniereLigne);
+  }
+
+  /* ---------- Affichage de la progression ---------- */
+
+  function rendre(){
+
+    actives.forEach((c,rang)=>{
+      const b = cellules[c.numeroOriginal-1];
+
+      b.classList.toggle('ouverte',rang<ouvertes);
+      b.classList.toggle('verrouillee',rang>ouvertes);
+
+      b.querySelector('.num').textContent = c.numero;
+      b.querySelector('.recto').textContent = c.numero;
+
+      b.title = rang<ouvertes
+        ? `Revoir la vidéo ${c.numero}`
+        : `Case ${c.numero}`;
+    });
+
+    $('#progres').textContent = ouvertes>=N
+      ? 'Calendrier terminé, bravo !'
+      : `${ouvertes} / ${N} ouvertes · cherche la case ${actives[ouvertes].numero}`;
+  }
+
+  /* ---------- Lecteur vidéo ---------- */
+
+  const player = $('#player');
+  const v = $('#video');
+
+  let courante = 0;
+  let intro = false;
+  let nouvelle = 0;
+  let sortie = false;
+
+  const FONDU = 700;
+
+  function lire(n,estIntro=false){
+
+    if(sortie) return;
+
+    courante = n;
+    intro = estIntro;
+
+    $('#fermer').hidden = intro;
+    $('#start').hidden = !estIntro;
+    $('#erreur').hidden = true;
+
+    player.classList.remove('sortie');
+    player.classList.toggle('entree',!estIntro);
+    player.hidden = false;
+    player.style.pointerEvents = 'auto';
+
+    sortie = false;
+
+    v.src = CONFIG.cases[n-1].video;
+    v.muted = false;
+    v.volume = 1;
+
+    if(!estIntro){
+      const p = v.play();
+
+      if(p){
+        p.catch(e=>{
+          if(e.name==='NotAllowedError'){
+            $('#start').hidden = false;
+          }
+        });
+      }
+    }
+  }
+
+  async function fermer(){
+
+    if(sortie || player.hidden) return;
+
+    sortie = true;
+
+    const volumeInitial = v.volume;
+    const debut = performance.now();
+
+    /* Fondu sonore */
+    function baisserVolume(t){
+      const progression = Math.min(1,(t-debut)/FONDU);
+      v.volume = volumeInitial*(1-progression);
+
+      if(progression<1){
+        requestAnimationFrame(baisserVolume);
+      }
+    }
+
+    requestAnimationFrame(baisserVolume);
+
+    /* Sortie du plein écran */
+    try{
+      if(document.fullscreenElement){
+        await document.exitFullscreen();
+      }
+    }catch(e){
+      console.warn('Erreur de sortie du plein écran :',e);
+    }
+
+    /* Fondu visuel */
+    player.classList.add('sortie');
+
+    setTimeout(()=>{
+
+      v.pause();
+      v.removeAttribute('src');
+      v.load();
+      v.volume = volumeInitial;
+
+      player.hidden = true;
+      player.classList.remove('sortie','entree');
+
+      intro = false;
+      sortie = false;
+
+      /* Mise à jour définitive de la grille */
+      rendre();
+
+      /* Déclencher la célébration après la dernière case */
+      if(ouvertes>=N){
+        setTimeout(lancerCelebration,900);
+      }
+
+    },FONDU);
+  }
+
+  /* ---------- Validation des vidéos ---------- */
+
+  v.addEventListener('play',()=>{
+
+    const rang = actives.findIndex(c=>c.numeroOriginal===courante);
+
+    if(rang===ouvertes){
+      ouvertes++;
+      nouvelle = courante;
+      sauver();
+    }
+  });
+
+  v.addEventListener('ended',fermer);
+
+  v.addEventListener('error',()=>{
+    if(!player.hidden){
+      const e = $('#erreur');
+      e.textContent = `Vidéo introuvable : ${CONFIG.cases[courante-1].video}`;
+      e.hidden = false;
+    }
+  });
+
+  $('#fermer').onclick = fermer;
+
+  /* ---------- Touche Échap ---------- */
+
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape'){
+      if(!$('#modalPartage').hidden){
+        $('#modalPartage').hidden = true;
+      }else if(!player.hidden && !intro){
+        fermer();
+      }
+    }
+  });
+
+  /* ---------- Vidéo d'introduction ---------- */
+
+  $('#btnStart').onclick = ()=>{
+
+    $('#start').hidden = true;
+    intro = false;
+    $('#fermer').hidden = false;
+
+    v.muted = false;
+    v.volume = 1;
+
+    const p = v.play();
+
+    if(p){
+      p.catch(()=>{
+        $('#start').hidden = false;
+        toast("La vidéo n'a pas pu démarrer. Réessaie.");
+      });
+    }
+  };
+
+  /* ---------- Partage ---------- */
+
+  $('#btnPartager').onclick = ()=>{
+    $('#modalPartage').hidden = false;
+  };
+
+  $('#fermerPartage').onclick = ()=>{
+    $('#modalPartage').hidden = true;
+  };
+
+  $('#modalPartage').onclick = e=>{
+    if(e.target.id==='modalPartage'){
+      e.target.hidden = true;
+    }
+  };
+
+  /* ---------- Réinitialisation ---------- */
+
+  $('#btnReset').onclick = ()=>{
+    if(confirm('Recommencer le calendrier depuis la case 1 ?')){
+
+      ouvertes = 0;
+      nouvelle = 0;
+
+      sauver();
+
+      try{
+        localStorage.removeItem(CELEBRATION_KEY);
+      }catch{}
+
+      $('#celebration').hidden = true;
+      $('#confettis').innerHTML = '';
+
+      rendre();
+    }
+  };
+
+  /* ---------- Initialisation ---------- */
+
+  rendre();
+
+  if(N>0){
+    lire(actives[0].numeroOriginal,true);
+  }else{
+    $('#progres').textContent = 'Aucune case active pour le moment.';
+  }
+}
+</script>
+
+</body>
+</html>
